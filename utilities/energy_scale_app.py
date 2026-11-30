@@ -35,10 +35,11 @@ with st.sidebar:
 
     st.divider()
     st.header("Reference beam")
-    A_ref = st.number_input("A  (mass number)",        min_value=1, max_value=300, value=14, step=1)
-    Z_ref = st.number_input("Z  (atomic number)",      min_value=1, max_value=120, value=6,  step=1)
+    # Default: 16O primary beam for 16O(d,n)17F at 4.7 MeV/u.
+    A_ref = st.number_input("A  (mass number)",        min_value=1, max_value=300, value=16, step=1)
+    Z_ref = st.number_input("Z  (atomic number)",      min_value=1, max_value=120, value=8,  step=1)
 
-    # q is constrained to ≤ Z; +/- stepper, defaults to Z (fully stripped, e.g. 6+ for carbon Z=6).
+    # q is constrained to ≤ Z; +/- stepper, defaults to Z (fully stripped, e.g. 8+ for oxygen Z=8).
     q_ref = st.number_input(
         "q  (charge state, e)  —  ≤ Z",
         min_value=1,
@@ -46,19 +47,19 @@ with st.sidebar:
         value=int(Z_ref),
         step=1,
     )
-    E0 = st.number_input("E₀ (MeV/u)", min_value=0.1, max_value=500.0, value=15.0, step=0.5, format="%.3f")
+    E0 = st.number_input("E₀ (MeV/u)", min_value=0.1, max_value=500.0, value=4.7, step=0.5, format="%.3f")
     st.caption(f"Reference ion: **{isotope_label(A_ref, Z_ref)}{int(q_ref)}+**  ·  T_tot = {A_ref*E0:.2f} MeV")
 
     st.divider()
     st.header("Sweep ranges")
     cA1, cA2 = st.columns(2)
-    A_min = cA1.number_input("A min", min_value=1, max_value=300, value=12, step=1)
-    A_max = cA2.number_input("A max", min_value=1, max_value=300, value=16, step=1)
+    A_min = cA1.number_input("A min", min_value=1, max_value=300, value=15, step=1)
+    A_max = cA2.number_input("A max", min_value=1, max_value=300, value=18, step=1)
 
     # q sweep is unconstrained — scan any charge state.
     cq1, cq2 = st.columns(2)
     q_min = cq1.number_input("q min", min_value=1, max_value=120, value=1, step=1)
-    q_max = cq2.number_input("q max", min_value=1, max_value=120, value=max(int(Z_ref), 6), step=1)
+    q_max = cq2.number_input("q max", min_value=1, max_value=120, value=max(int(Z_ref) + 1, 6), step=1)  # +1 so a Z+1 product (e.g. 17F9+) is in range
 
     st.divider()
     L_m = st.number_input("Flight path L (m, for ToF)", min_value=0.0, max_value=200.0, value=18.0, step=0.1)
